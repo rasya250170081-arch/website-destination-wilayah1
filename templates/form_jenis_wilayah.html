@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <title>{{ judul }}</title>
+</head>
+<body>
+    <h1>{{ judul }}</h1>
+
+    <form method="get" action="/fitur/4">
+        <p>
+            <label>Jenis wisata:</label>
+            <select name="jenis">
+                {% for j in daftar_jenis %}
+                <option value="{{ j }}">{{ j }}</option>
+                {% endfor %}
+            </select>
+        </p>
+        <p>
+            <label>Wilayah:</label>
+            <select name="wilayah">
+                {% for w in daftar_wilayah %}
+                <option value="{{ w }}">{{ w }}</option>
+                {% endfor %}
+            </select>
+        </p>
+        <button type="submit">Cari</button>
+    </form>
+
+    <p><a href="/">Kembali ke menu utama</a></p>
+</body>
+</html>

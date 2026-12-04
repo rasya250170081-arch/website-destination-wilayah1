@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DestinasiKu - Wisata Aceh</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar">
+    <a href="/" class="logo">
+        <span class="logo-pin">📍</span>
+        <span><b>DestinasiKu</b><small>Jelajahi Keindahan Aceh</small></span>
+    </a>
+    <div class="nav-menu">
+        <a href="/" class="{{ 'aktif' if tahap == 'menu' }}">Beranda</a>
+        <a href="/#populer">Destinasi</a>
+        <a href="/#kategori">Kategori</a>
+        <a href="/#menu">Menu Pencarian</a>
+    </div>
+</nav>
+
+{% if tahap == 'menu' %}
+<!-- ===== HERO ===== -->
+<header class="hero">
+    <div class="hero-teks">
+        <p class="hero-kecil">DESTINASI TERBAIK DI ACEH</p>
+        <h1>Jelajahi Keindahan<br><span>Setiap Wilayah</span></h1>
+        <p>Temukan 143 destinasi wisata menarik dari seluruh kabupaten/kota di Aceh, mulai dari alam, budaya hingga wisata buatan.</p>
+        <form method="post" action="/pilih" class="hero-cari">
+            <input type="hidden" name="pilihan" value="5">
+            <input type="hidden" name="cari" value="1">
+            <span>🔍</span>
+            <input type="text" name="kata_kunci" placeholder='Cari destinasi, misalnya "pantai" ...' required>
+            <button type="submit">Cari →</button>
+        </form>
+    </div>
+    <div class="hero-label">📍 <b>Aceh</b><small>Serambi Mekkah</small></div>
+</header>
+
+<main class="isi">
+    {% if pesan %}<div class="alert">{{ pesan }}</div>{% endif %}
+
+    <!-- ===== DESTINASI POPULER ===== -->
+    <section id="populer">
+        <div class="judul-bagian"><h2>Destinasi Populer</h2></div>
+        <div class="populer">
+            {% set populer = [
+                ('Pantai Iboih', 'Kota Sabang', 'iboih', 'biru'),
+                ('Masjid Raya Baiturrahman', 'Kota Banda Aceh', 'baiturrahman', 'emas'),
+                ('Museum Tsunami', 'Kota Banda Aceh', 'museum tsunami', 'abu'),
+                ('Pantai Pasir Putih Lhok Mee', 'Aceh Besar', 'lhok mee', 'toska'),
+                ('Taman Nasional Gunung Leuser', 'Gayo Lues', 'leuser', 'hijau')
+            ] %}
+            {% for nama, daerah, kunci, warna in populer %}
+            <form method="post" action="/pilih" class="kartu-populer {{ warna }}">
+                <input type="hidden" name="pilihan" value="5">
+                <input type="hidden" name="cari" value="1">
+                <input type="hidden" name="kata_kunci" value="{{ kunci }}">
+                <button type="submit">
+                    <span class="nama">📍 {{ nama }}</span>
+                    <span class="daerah">{{ daerah }}</span>
+                    <span class="panah">→</span>
+                </button>
+            </form>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- ===== KATEGORI + BANNER ===== -->
+    <section id="kategori" class="baris-kategori">
+        <div>
+            <div class="judul-bagian"><h2>Kategori Destinasi</h2></div>
+            <div class="kategori">
+                {% for ikon, jenis in [('⛰️', 'Wisata Alam'), ('🕌', 'Wisata Budaya'), ('🎡', 'Wisata Buatan')] %}
+                <form method="post" action="/pilih">
+                    <input type="hidden" name="pilihan" value="2">
+                    <input type="hidden" name="cari" value="1">
+                    <input type="hidden" name="kategori" value="{{ jenis }}">
+                    <button type="submit" class="kartu-kategori">
+                        <span class="ikon">{{ ikon }}</span>{{ jenis }}
+                    </button>
+                </form>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="banner">
+            <h3>Rencanakan Perjalananmu Sekarang Juga!</h3>
+            <p>Pilih salah satu menu pencarian di bawah untuk menemukan destinasi impianmu.</p>
+            <a href="#menu" class="btn-putih">Mulai Jelajah →</a>
+            <span class="banner-ikon">✈️</span>
+        </div>
+    </section>
+
+    <!-- ===== MENU UTAMA (1-5) ===== -->
+    <section id="menu" class="kotak">
+        <div class="judul-bagian"><h2>Menu Pencarian</h2></div>
+        <ol class="daftar-menu">
+            {% for no, teks in fitur.items() %}
+            <li><span>{{ no }}</span>{{ teks }}</li>
+            {% endfor %}
+        </ol>
+        <form method="post" action="/pilih" class="form-pilih">
+            <label>Masukkan pilihan (1-5):</label>
+            <input type="text" name="pilihan" autocomplete="off">
+            <button type="submit">Pilih →</button>
+        </form>
+    </section>
+</main>
+
+{% else %}
+<main class="isi isi-halaman">
+    {% if pesan %}<div class="alert">{{ pesan }}</div>{% endif %}
+
+    <!-- ===== FORM INPUT (fitur 2-5) ===== -->
+    {% if tahap == 'form' %}
+    <section class="kotak">
+        <div class="judul-bagian"><h2>{{ fitur[no] }}</h2></div>
+        <form method="post" action="/pilih" class="form-cari">
+            <input type="hidden" name="pilihan" value="{{ no }}">
+            <input type="hidden" name="cari" value="1">
+
+            {% if no in (2, 4) %}
+            <label>Jenis wisata</label>
+            <select name="kategori" required>
+                {% for k in daftar_kategori %}<option value="{{ k }}">{{ k }}</option>{% endfor %}
+            </select>
+            {% endif %}
+
+            {% if no in (3, 4) %}
+            <label>Kabupaten/Kota</label>
+            <select name="kabupaten" required>
+                {% for k in daftar_kabupaten %}<option value="{{ k }}">{{ k }}</option>{% endfor %}
+            </select>
+            {% endif %}
+
+            {% if no == 5 %}
+            <label>Kata kunci</label>
+            <input type="text" name="kata_kunci" placeholder="contoh: pantai" required>
+            {% endif %}
+
+            <div class="tombol">
+                <button type="submit">Cari →</button>
+                <a href="/" class="btn-garis">Batal</a>
+            </div>
+        </form>
+    </section>
+
+    <!-- ===== HASIL ===== -->
+    {% elif tahap == 'hasil' %}
+    <section class="kotak">
+        <div class="judul-bagian"><h2>Hasil: {{ fitur[no] }}</h2></div>
+        <p class="keterangan">{{ keterangan }}</p>
+
+        <div class="statistik">
+            <div><b>{{ hasil|length }}</b><span>Jumlah data</span></div>
+            <div><b>{{ iterasi }}</b><span>Jumlah iterasi</span></div>
+            <div><b>{{ waktu }} ms</b><span>Waktu pencarian</span></div>
+        </div>
+
+        {% if hasil %}
+        <div class="tabel-wrap">
+            <table>
+                <tr>
+                    <th>No</th>
+                    {% for k in kolom %}<th>{{ k|replace('_', ' ')|title }}</th>{% endfor %}
+                </tr>
+                {% for baris in hasil %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    {% for k in kolom %}<td>{{ baris[k] }}</td>{% endfor %}
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+        {% else %}
+        <div class="alert">Data tidak ditemukan.</div>
+        {% endif %}
+
+        <div class="konfirmasi">
+            <h3>Kembali ke halaman utama?</h3>
+            <a href="/" class="btn">Ya</a>
+            <a href="/selesai" class="btn-garis">Tidak</a>
+        </div>
+    </section>
+
+    <!-- ===== SELESAI ===== -->
+    {% elif tahap == 'selesai' %}
+    <section class="kotak selesai">
+        <div class="selesai-ikon">✅</div>
+        <h2>Selesai</h2>
+        <p>Terima kasih telah menggunakan DestinasiKu, program pencarian destinasi wisata Aceh.</p>
+        <a href="/" class="btn">Mulai Lagi</a>
+    </section>
+    {% endif %}
+</main>
+{% endif %}
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+    <a href="/" class="logo">
+        <span class="logo-pin">📍</span>
+        <span><b>DestinasiKu</b><small>Jelajahi Keindahan Aceh</small></span>
+    </a>
+    <p>© 2026 DestinasiKu · Pencarian Destinasi Wisata Aceh dengan Linear Search</p>
+</footer>
+
+</body>
+</html>

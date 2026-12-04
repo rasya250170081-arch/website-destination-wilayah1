@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <title>{{ judul }}</title>
+</head>
+<body>
+    <h1>{{ judul }}</h1>
+    <p>Jumlah data: {{ hasil|length }}</p>
+    <p>Jumlah iterasi: {{ iterasi }}</p>
+    <p>Waktu pencarian: {{ "%.4f"|format(waktu_ms) }} ms</p>
+
+    <table border="1" cellpadding="6" cellspacing="0">
+        <tr>
+            <th>No</th>
+            <th>Nama destinasi</th>
+            <th>Jenis wisata</th>
+            <th>Kabupaten / Kota</th>
+            <th>Lokasi</th>
+        </tr>
+        {% for d in hasil %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ d.nama_destinasi }}</td>
+            <td>{{ d.jenis_wisata }}</td>
+            <td>{{ d.kabupaten_kota }}</td>
+            <td>{{ d.lokasi }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <h3>Kembali ke halaman utama?</h3>
+    <p><a href="/">Ya</a> | <a href="/selesai">Tidak</a></p>
+</body>
+</html>
